@@ -22,6 +22,13 @@
 //     stands down for 240 bars.
 //   - exits always run, even outside the session.
 
+// Revision note (2 Dec 2026, post-build tuning): scalp exit widened
+// 40 -> 45 bps and swing dip eased 187 -> 185 bps. Rationale: the dev
+// window shows 1-minute snap-backs usually run a few bps past the old
+// +40 exit before fading, so harvesting 5 bps later keeps more of the
+// move without changing the 1-bar swing harvest or the guardrails;
+// easing the swing dip by 2 bps admits the marginal dip that sat just
+// above the old threshold on the dev tape. Core logic untouched.
 import { runBars } from './vendor/makefun-bars.ts';
 import type { BarsState, Batch, OrderInput } from './vendor/makefun-bars.ts';
 
@@ -33,12 +40,12 @@ const LOT = 250_000_000n; // $250 in micro-USDC
 const SLIP = 200; // max slippage, bps
 const SCALP_N = 10;
 const SCALP_DIP = 17; // bps under SMA10
-const SCALP_EXIT = 40; // bps over SMA10
+const SCALP_EXIT = 45; // bps over SMA10
 const SCALP_HOLD = 60; // bars
 const SCALP_COOL = 5; // bars after a scalp exit
 const SCALP_MAX = 2; // lots per symbol
 const SWING_N = 60;
-const SWING_DIP = 187; // bps under SMA60
+const SWING_DIP = 185; // bps under SMA60
 const SWING_MAX = 2; // lots per symbol
 const SWING_HOLD = 1; // bars before the oldest lot may be sold
 const FALL_N = 30;
